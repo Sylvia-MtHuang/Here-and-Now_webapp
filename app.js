@@ -16,7 +16,7 @@ try { records = JSON.parse(localStorage.getItem(storageKey) || '[]'); if (!Array
 catch { $('#message').textContent = 'Your saved history could not be read.'; }
 function save() {
   try { localStorage.setItem(storageKey, JSON.stringify(records)); return true; }
-  catch { $('#message').textContent = 'History could not be saved. Please check your browser storage.'; return false; }
+  catch { $('#message').textContent = 'History could not be saved. Please check your browser storage.'; $('#history-message').textContent = 'Your changes could not be saved. Please check your browser storage.'; return false; }
 }
 function time(value) {
   if (!Number.isFinite(value)) return '0:00';
@@ -64,7 +64,19 @@ function renderHistory() {
     }
     mood.value = record.mood || '';
     mood.addEventListener('change', () => { records = updateMood(records, record.id, mood.value); save(); });
-    row.append(date, name, mood); list.append(row);
+    const noteDetails = document.createElement('details');
+    noteDetails.className = 'note-details';
+    noteDetails.open = Boolean(record.note);
+    const summary = document.createElement('summary');
+    summary.textContent = 'Write about this moment';
+    const note = document.createElement('textarea');
+    note.rows = 3;
+    note.placeholder = 'How are you feeling?';
+    note.setAttribute('aria-label', `Written reflection for ${name.textContent} on ${date.textContent}`);
+    note.value = record.note || '';
+    note.addEventListener('input', () => { records = updateNote(records, record.id, note.value); save(); });
+    noteDetails.append(summary, note);
+    row.append(date, name, mood, noteDetails); list.append(row);
   }
 }
 function checkTimer() {

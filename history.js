@@ -6,4 +6,8 @@ function updateMood(records, id, mood) {
   return records.map(record => record.id === id ? { ...record, mood } : record);
 }
 
-if (typeof module !== 'undefined') module.exports = { addCompletion, updateMood };
+function updateNote(records, id, note) {
+  return records.map(record => record.id === id ? { ...record, note } : record);
+}
+
+if (typeof module !== 'undefined') module.exports = { addCompletion, updateMood, updateNote };
