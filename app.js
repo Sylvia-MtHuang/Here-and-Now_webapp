@@ -27,7 +27,7 @@ function renderTracks() {
     const button = document.createElement('button');
     button.className = `track${current === index ? ' active' : ''}`;
     button.setAttribute('aria-label', `Play ${track.title}`);
-    button.innerHTML = `<span class="track-symbol">${['✳', '◌', '⌁', '✧'][index]}</span><span><strong></strong><small></small></span><span class="track-arrow">↗</span>`;
+    button.innerHTML = '<span class="track-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/></svg></span><span><strong></strong><small></small></span><span class="track-arrow">↗</span>';
     button.querySelector('strong').textContent = track.title;
     button.querySelector('small').textContent = track.detail;
     button.addEventListener('click', () => { selectTrack(index); $('.track-picker').open = false; play(); });
@@ -79,8 +79,8 @@ $('#loop').addEventListener('click', event => { repeat = !repeat; event.currentT
 $('#seek').addEventListener('input', event => { if (Number.isFinite(audio.duration)) audio.currentTime = audio.duration * Number(event.target.value) / 1000; });
 $('#timer').addEventListener('change', event => { clearInterval(timerHandle); const minutes = Number(event.target.value); deadline = minutes ? Date.now() + minutes * 60000 : 0; $('#timer-status').textContent = ''; if (deadline) { checkTimer(); timerHandle = setInterval(checkTimer, 1000); } });
 document.addEventListener('visibilitychange', checkTimer);
-audio.addEventListener('play', () => { $('#play').textContent = 'Ⅱ'; $('#play').setAttribute('aria-label', 'Pause'); });
-audio.addEventListener('pause', () => { $('#play').textContent = '▶'; $('#play').setAttribute('aria-label', 'Play'); });
+audio.addEventListener('play', () => { $('#play').classList.add('is-playing'); $('#play').setAttribute('aria-label', 'Pause'); });
+audio.addEventListener('pause', () => { $('#play').classList.remove('is-playing'); $('#play').setAttribute('aria-label', 'Play'); });
 audio.addEventListener('loadedmetadata', () => { $('#duration').textContent = time(audio.duration); });
 audio.addEventListener('timeupdate', () => { $('#elapsed').textContent = time(audio.currentTime); if (Number.isFinite(audio.duration) && audio.duration) $('#seek').value = Math.round(audio.currentTime / audio.duration * 1000); checkTimer(); });
 audio.addEventListener('ended', () => { records = addCompletion(records, tracks[current].id, new Date().toISOString()); save(); renderHistory(); const timerEnded = checkTimer(); if (repeat && !timerEnded) { audio.currentTime = 0; play(); } });
