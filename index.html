@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f5ed"><title>Here&amp;Now — A moment to breathe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css"><script defer src="history.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar"><a class="brand" href="#practice">here<span>&amp;</span>now<span class="brand-mark"> ✳</span></a><span class="top-note">A LITTLE SPACE FOR YOU</span></header>
+  <main>
+    <section id="practice" class="screen" aria-label="Practice">
+      <div class="welcome"><p>WELCOME TO THIS MOMENT</p><h1>Take a breath, <em>be here.</em></h1></div>
+      <div class="player">
+        <div class="player-art" aria-hidden="true"><div class="sun"></div><div class="hill hill-one"></div><div class="hill hill-two"></div><div class="hill hill-three"></div><span class="art-caption">a little more here, a little more now</span></div>
+        <div class="track-heading"><div><h2 id="track-name"></h2><p id="track-subtitle">A moment to reconnect</p></div><details class="track-picker"><summary aria-label="Choose a practice">Choose <span>⌄</span></summary><div class="track-list" id="tracks"></div></details></div>
+        <div class="seek-row"><span id="elapsed">0:00</span><input id="seek" aria-label="Playback position" type="range" min="0" max="1000" value="0"><span id="duration">0:00</span></div>
+        <div class="controls"><button id="loop" class="small-control" aria-pressed="false" aria-label="Toggle repeat" title="Repeat">↻</button><button id="play" class="play-button" aria-label="Play">▶</button><button id="restart" class="small-control" aria-label="Restart audio" title="Restart">↤</button></div>
+        <div class="player-options"><label for="timer">◷ &nbsp; Sleep timer</label><select id="timer"><option value="0">Off</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option></select></div>
+        <p id="timer-status" class="status" aria-live="polite"></p><p id="message" class="status" role="status"></p><audio id="audio" preload="metadata"></audio>
+      </div>
+    </section>
+    <section id="history" class="screen history" aria-label="My moments" hidden>
+      <div class="history-heading"><div><p class="overline">A GENTLE RECORD</p><h1>Your moments</h1></div><button id="export" class="text-button">Export ↓</button></div>
+      <div class="history-summary"><div><span id="total">0</span><p>completed practices</p></div><p>Every moment you take for yourself counts.</p></div><div id="records" class="records"></div><p class="privacy">Your history and notes are saved in this browser. Export a backup to keep a copy.</p>
+    </section>
+  </main>
+  <nav class="bottom-nav" aria-label="Main navigation"><button type="button" data-screen="practice" aria-current="page"><span aria-hidden="true">◉</span> Practice</button><button type="button" data-screen="history"><span aria-hidden="true">♡</span> My moments</button></nav>
+</div>
+</body></html>
