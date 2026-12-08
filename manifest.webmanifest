@@ -1,6 +1,7 @@
 {
   "name": "Here&Now",
   "short_name": "Here&Now",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

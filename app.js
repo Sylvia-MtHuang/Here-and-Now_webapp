@@ -136,7 +136,7 @@ audio.addEventListener('pause', () => { $('#play').classList.remove('is-playing'
 audio.addEventListener('loadedmetadata', () => { $('#duration').textContent = time(audio.duration); });
 audio.addEventListener('timeupdate', () => { $('#elapsed').textContent = time(audio.currentTime); if (Number.isFinite(audio.duration) && audio.duration) $('#seek').value = Math.round(audio.currentTime / audio.duration * 1000); checkTimer(); });
 audio.addEventListener('ended', () => { records = addCompletion(records, tracks[current].id, new Date().toISOString()); save(); renderHistory(); const timerEnded = checkTimer(); const trackTimerEnded = stopAfterTrack; if (trackTimerEnded) { stopTimer(); $('#timer-status').textContent = 'Timer ended'; } if (repeat && !timerEnded && !trackTimerEnded) { audio.currentTime = 0; play(); } });
-audio.addEventListener('error', () => { $('#message').textContent = 'Audio could not be loaded. Please check the audio files.'; });
+audio.addEventListener('error', () => { $('#message').textContent = 'Audio could not be loaded. Check your internet connection and try again.'; });
 $('#export').addEventListener('click', () => { const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), records }, null, 2)], { type: 'application/json' }); const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `here-and-now-backup-${new Date().toISOString().slice(0,10)}.json`; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 1000); });
 document.querySelectorAll('[data-screen]').forEach(button => {
   button.addEventListener('click', () => {
@@ -147,4 +147,8 @@ document.querySelectorAll('[data-screen]').forEach(button => {
   });
 });
 selectTrack(0); renderHistory();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Offline support could not be started:', error));
+}
 
