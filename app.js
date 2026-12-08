@@ -27,7 +27,7 @@ function renderTracks() {
     const button = document.createElement('button');
     button.className = `track${current === index ? ' active' : ''}`;
     button.setAttribute('aria-label', `Play ${track.title}`);
-    button.innerHTML = '<span class="track-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/></svg></span><span><strong></strong><small></small></span><span class="track-arrow">↗</span>';
+    button.innerHTML = '<span class="track-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/></svg></span><span><strong></strong><small></small></span><svg class="track-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
     button.querySelector('strong').textContent = track.title;
     button.querySelector('small').textContent = track.detail;
     button.addEventListener('click', () => { selectTrack(index); $('.track-picker').open = false; play(); });
