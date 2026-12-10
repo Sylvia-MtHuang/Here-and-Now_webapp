@@ -2,13 +2,15 @@ const tracks = [
   { id: 'night', title: 'Night Time Breathwork', detail: '15 min · wind down', file: '15 Minute Night Time Breathwork Routine (528Hz)  .mp3' },
   { id: 'dmt', title: 'DMT Breathwork', detail: '20 min · energise', file: '20 Minute DMT Breathwork.mp3' },
   { id: '478', title: '4–7–8 Calm Breathing', detail: '5 min · unwind', file: '4-7-8 Calm Breathing Exercise I 5 Minute Guided Breathwork to Relax or Fall Asleep Fast.mp3' },
-  { id: 'relax', title: 'Instant Relaxation', detail: '5 min · find calm', file: 'Instant Relaxation 5-Minute Guided Breathwork for Nervous System Regulation.mp3' }
+  { id: 'relax', title: 'Instant Relaxation', detail: '5 min · find calm', file: 'Instant Relaxation 5-Minute Guided Breathwork for Nervous System Regulation.mp3' },
+  { id: 'bhastrika', title: 'Bhastrika Pranayama', detail: '5:49 · 3 rounds · energise', file: 'bhastrika-pranayama.mp3' }
 ];
 const trackArtwork = [
   '<path d="M16.8 4.4a8 8 0 1 0 2.8 13A7.1 7.1 0 0 1 16.8 4.4Z"/><path d="M17.8 4.3v2.6m-1.3-1.3h2.6"/>',
   '<circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="9"/>',
   '<path d="M12 3a9 9 0 0 1 8.1 5M20.6 10.5a9 9 0 0 1-5.3 9.8M12.5 21A9 9 0 0 1 3 12.5M3.5 9A9 9 0 0 1 9.5 3.4"/><circle cx="12" cy="12" r="2"/>',
-  '<path d="M3 8c3-3 6-3 9 0s6 3 9 0M3 12c3-3 6-3 9 0s6 3 9 0M3 16c3-3 6-3 9 0s6 3 9 0"/>'
+  '<path d="M3 8c3-3 6-3 9 0s6 3 9 0M3 12c3-3 6-3 9 0s6 3 9 0M3 16c3-3 6-3 9 0s6 3 9 0"/>',
+  '<path d="m13 3-7 10h5l-1 8 8-11h-5l1-7Z"/>'
 ];
 const $ = selector => document.querySelector(selector);
 const audio = $('#audio');
@@ -25,7 +27,7 @@ try { records = JSON.parse(localStorage.getItem(storageKey) || '[]'); if (!Array
 catch { $('#message').textContent = 'Your saved history could not be read.'; }
 function save() {
   try { localStorage.setItem(storageKey, JSON.stringify(records)); return true; }
-  catch { $('#message').textContent = 'History could not be saved. Please check your browser storage.'; $('#history-message').textContent = 'Your changes could not be saved. Please check your browser storage.'; return false; }
+  catch { $('#message').textContent = 'History could not be saved. Please check your browser storage.'; $('#history-message').classList.add('error'); $('#history-message').textContent = 'Your changes could not be saved. Please check your browser storage.'; return false; }
 }
 function time(value) {
   if (!Number.isFinite(value)) return '0:00';
@@ -138,6 +140,27 @@ audio.addEventListener('timeupdate', () => { $('#elapsed').textContent = time(au
 audio.addEventListener('ended', () => { records = addCompletion(records, tracks[current].id, new Date().toISOString()); save(); renderHistory(); const timerEnded = checkTimer(); const trackTimerEnded = stopAfterTrack; if (trackTimerEnded) { stopTimer(); $('#timer-status').textContent = 'Timer ended'; } if (repeat && !timerEnded && !trackTimerEnded) { audio.currentTime = 0; play(); } });
 audio.addEventListener('error', () => { $('#message').textContent = 'Audio could not be loaded. Check your internet connection and try again.'; });
 $('#export').addEventListener('click', () => { const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), records }, null, 2)], { type: 'application/json' }); const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `here-and-now-backup-${new Date().toISOString().slice(0,10)}.json`; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 1000); });
+$('#import').addEventListener('click', () => $('#import-file').click());
+$('#import-file').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    const backup = JSON.parse(await file.text());
+    const stored = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    if (!Array.isArray(stored)) throw new Error('Invalid local history');
+    const result = mergeBackup(stored, backup);
+    localStorage.setItem(storageKey, JSON.stringify(result.records));
+    records = result.records;
+    renderHistory();
+    $('#history-message').classList.remove('error');
+    $('#history-message').textContent = result.added ? `Imported ${result.added} ${result.added === 1 ? 'practice' : 'practices'}. Existing records were kept.` : 'No new practices to import. Existing records were kept.';
+  } catch {
+    $('#history-message').classList.add('error');
+    $('#history-message').textContent = 'Import failed. Choose a valid Here&Now backup and check available storage.';
+  } finally {
+    event.target.value = '';
+  }
+});
 document.querySelectorAll('[data-screen]').forEach(button => {
   button.addEventListener('click', () => {
     document.querySelectorAll('.screen').forEach(screen => { screen.hidden = screen.id !== button.dataset.screen; });
